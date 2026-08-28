@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PlexManager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0d0f14;--surface:#13161e;--surface2:#1a1e2a;--surface3:#222736;
+  --border:#2a2f3d;--border2:#363d52;
+  --accent:#e5a228;--accent2:#c8892a;--accent-dim:rgba(229,162,40,0.12);
+  --text:#e8eaf0;--text2:#9098b0;--text3:#5a6380;
+  --green:#3dd68c;--green-dim:rgba(61,214,140,0.1);
+  --red:#f04747;--red-dim:rgba(240,71,71,0.1);
+  --blue:#5b9af7;--blue-dim:rgba(91,154,247,0.1);
+  --orange:#f07b4f;--orange-dim:rgba(240,123,79,0.1);
+  --purple:#b07de8;--purple-dim:rgba(176,125,232,0.1);
+  --font:'Syne',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:10px;--r2:6px;--r3:14px
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden}
+.app{display:grid;grid-template-columns:220px 1fr;grid-template-rows:auto 1fr;min-height:100vh}
+
+/* SIDEBAR */
+.sidebar{grid-row:1/3;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.logo{padding:24px 20px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.logo-icon{width:36px;height:36px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#0d0f14}
+.logo-text{font-size:18px;font-weight:800;letter-spacing:-0.5px}
+.logo-sub{font-size:10px;color:var(--text3);font-weight:500;letter-spacing:1.5px;text-transform:uppercase;font-family:var(--mono)}
+.nav{padding:16px 12px;flex:1}
+.nav-section{font-size:10px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;font-family:var(--mono);padding:0 8px;margin:8px 0 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r2);cursor:pointer;font-size:14px;font-weight:500;color:var(--text2);transition:all 0.15s;margin-bottom:2px;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:var(--accent-dim);color:var(--accent);border:1px solid rgba(229,162,40,0.2)}
+.nav-item i{font-size:18px;width:20px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:20px;font-family:var(--mono)}
+.sidebar-footer{padding:16px;border-top:1px solid var(--border)}
+.stats-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-mini{background:var(--surface2);border-radius:var(--r2);padding:10px 8px;text-align:center}
+.stat-mini-val{font-size:18px;font-weight:700;font-family:var(--mono)}
+.stat-mini-lbl{font-size:10px;color:var(--text3);letter-spacing:0.5px;margin-top:2px}
+.stat-mini.green .stat-mini-val{color:var(--green)}
+.stat-mini.amber .stat-mini-val{color:var(--accent)}
+.stat-mini.red .stat-mini-val{color:var(--red)}
+.stat-mini.blue .stat-mini-val{color:var(--blue)}
+
+/* TOPBAR */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:16px}
+.topbar-title{font-size:20px;font-weight:700;flex:1}
+.topbar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--r2);border:1px solid var(--border2);background:var(--surface2);color:var(--text2);font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s}
+.btn:hover{background:var(--surface3);color:var(--text)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#0d0f14;font-weight:700}
+.btn.primary:hover{background:var(--accent2)}
+.btn.success{background:var(--green-dim);border-color:rgba(61,214,140,0.3);color:var(--green)}
+.btn.purple{background:var(--purple-dim);border-color:rgba(176,125,232,0.3);color:var(--purple)}
+.btn i{font-size:16px}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);padding:7px 12px;min-width:200px}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-family:var(--font);font-size:13px;flex:1}
+.search-box input::placeholder{color:var(--text3)}
+.search-box i{color:var(--text3);font-size:16px}
+
+/* MAIN */
+.main{padding:24px;overflow-y:auto;max-height:calc(100vh - 65px)}
+.view{display:none}
+.view.active{display:block}
+
+/* KPIs */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:3px 0 0 3px}
+.kpi.green::before{background:var(--green)}
+.kpi.amber::before{background:var(--accent)}
+.kpi.red::before{background:var(--red)}
+.kpi.blue::before{background:var(--blue)}
+.kpi.purple::before{background:var(--purple)}
+.kpi-label{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-family:var(--mono);margin-bottom:8px}
+.kpi-value{font-size:28px;font-weight:800;font-family:var(--mono)}
+.kpi.green .kpi-value{color:var(--green)}
+.kpi.amber .kpi-value{color:var(--accent)}
+.kpi.red .kpi-value{color:var(--red)}
+.kpi.blue .kpi-value{color:var(--blue)}
+.kpi.purple .kpi-value{color:var(--purple)}
+.kpi-sub{font-size:12px;color:var(--text3);margin-top:4px}
+.kpi-icon{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:32px;opacity:0.08;color:var(--text)}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text2)}
+
+/* ALERTS */
+.alert{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:12px 16px;display:flex;align-items:center;gap:12px;font-size:13px;margin-bottom:8px}
+.alert.warning{border-color:rgba(229,162,40,0.3);background:rgba(229,162,40,0.06)}
+.alert.danger{border-color:rgba(240,71,71,0.3);background:var(--red-dim)}
+.alert i{font-size:18px}
+.alert.warning i{color:var(--accent)}
+.alert.danger i{color:var(--red)}
+.alert-msg{flex:1;color:var(--text2)}
+.alert-msg strong{color:var(--text)}
+
+/* TABLE */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+thead tr{background:var(--surface2);border-bottom:1px solid var(--border)}
+th{padding:11px 16px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--text3);text-align:left;font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+td{padding:12px 16px;font-size:13px;color:var(--text2);vertical-align:middle;overflow:hidden;text-overflow:ellipsis}
+td.name{color:var(--text);font-weight:600}
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-right:10px}
+.name-cell{display:flex;align-items:center}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;font-family:var(--mono)}
+.badge.active{background:var(--green-dim);color:var(--green);border:1px solid rgba(61,214,140,0.2)}
+.badge.expired{background:var(--red-dim);color:var(--red);border:1px solid rgba(240,71,71,0.2)}
+.badge.expiring{background:var(--orange-dim);color:var(--orange);border:1px solid rgba(240,123,79,0.2)}
+.badge.monthly{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(91,154,247,0.2)}
+.badge.yearly{background:var(--accent-dim);color:var(--accent);border:1px solid rgba(229,162,40,0.2)}
+.badge.biannual{background:var(--purple-dim);color:var(--purple);border:1px solid rgba(176,125,232,0.2)}
+
+/* ICON BUTTONS */
+.actions-cell{display:flex;gap:6px}
+.icon-btn{width:30px;height:30px;border-radius:var(--r2);border:1px solid var(--border);background:var(--surface2);color:var(--text3);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:all 0.15s}
+.icon-btn:hover{background:var(--surface3);color:var(--text);border-color:var(--border2)}
+.icon-btn.pay:hover{background:var(--green-dim);color:var(--green);border-color:rgba(61,214,140,0.3)}
+.icon-btn.edit:hover{background:var(--blue-dim);color:var(--blue);border-color:rgba(91,154,247,0.3)}
+.icon-btn.del:hover{background:var(--red-dim);color:var(--red);border-color:rgba(240,71,71,0.3)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.hidden{display:none}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r3);padding:28px;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.modal-title i{color:var(--accent)}
+.form-row{margin-bottom:16px}
+.form-row.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;font-family:var(--mono)}
+input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r2);padding:9px 12px;color:var(--text);font-family:var(--font);font-size:13px;outline:none;transition:border 0.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+select option{background:var(--surface2)}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;padding-top:20px;border-top:1px solid var(--border)}
+
+/* PAY HISTORY */
+.pay-history{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto;margin-top:12px}
+.pay-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface2);border-radius:var(--r2);font-size:13px}
+.pay-amount{font-family:var(--mono);font-weight:600;color:var(--green)}
+.pay-date{color:var(--text3);font-size:12px;font-family:var(--mono)}
+
+/* TIMELINE */
+.tl-item{display:flex;gap:14px;align-items:flex-start;margin-bottom:8px}
+.tl-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;background:var(--green)}
+.tl-content{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:10px 14px;font-size:13px}
+.tl-header{display:flex;justify-content:space-between;margin-bottom:3px}
+.tl-name{font-weight:600;color:var(--text)}
+.tl-date{font-size:11px;color:var(--text3);font-family:var(--mono)}
+
+/* FILTERS */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filter-chip{padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface);color:var(--text3);font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;font-family:var(--mono)}
+.filter-chip:hover{border-color:var(--border2);color:var(--text)}
+.filter-chip.active{background:var(--accent-dim);border-color:rgba(229,162,40,0.35);color:var(--accent)}
+
+/* PROGRESS */
+.progress-wrap{background:var(--surface2);border-radius:4px;height:4px;overflow:hidden;margin-top:6px}
+.progress-bar{height:100%;border-radius:4px}
+
+/* MONTH NAV */
+.month-nav{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 20px;margin-bottom:20px}
+.month-nav-title{flex:1;text-align:center;font-size:17px;font-weight:700;font-family:var(--mono)}
+.month-nav-btn{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r2);padding:6px 14px;color:var(--text2);cursor:pointer;font-size:13px;font-family:var(--font);transition:all 0.15s}
+.month-nav-btn:hover{background:var(--surface3);color:var(--text)}
+.month-nav-btn.today{background:var(--accent-dim);border-color:rgba(229,162,40,0.3);color:var(--accent)}
+
+/* PAYER ROW */
+.payer-row{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);margin-bottom:8px}
+.payer-info{flex:1;min-width:0}
+.payer-name{font-weight:600;color:var(--text);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.payer-sub{font-size:12px;color:var(--text3);margin-top:2px}
+.payer-amount{font-family:var(--mono);font-weight:700;font-size:15px;color:var(--green);white-space:nowrap}
+
+/* ANNUAL GRID */
+.year-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:24px}
+.year-month-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:12px;cursor:pointer;transition:all 0.15s;text-align:center}
+.year-month-card:hover{background:var(--surface2);border-color:var(--border2)}
+.year-month-card.current-month{border-color:rgba(229,162,40,0.4);background:var(--accent-dim)}
+.year-month-card.has-pays{border-left:3px solid var(--green)}
+.year-month-name{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.8px;color:var(--text3);font-family:var(--mono);margin-bottom:6px}
+.year-month-amount{font-size:15px;font-weight:700;font-family:var(--mono);color:var(--accent)}
+.year-month-count{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* CHART */
+.chart-bars{display:flex;align-items:flex-end;gap:4px;height:80px;padding:0 4px}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center}
+.bar{width:100%;border-radius:3px 3px 0 0;background:var(--accent);opacity:0.7;min-height:4px}
+.bar:hover{opacity:1}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r2);padding:12px 18px;font-size:13px;display:flex;align-items:center;gap:10px;z-index:200;transform:translateY(80px);opacity:0;transition:all 0.3s;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success i{color:var(--green)}
+.toast.error i{color:var(--red)}
+.toast.info i{color:var(--blue)}
+
+/* LOADING SCREEN */
+.loading-screen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;gap:16px}
+.loading-screen.hidden{display:none}
+.spinner{width:36px;height:36px;border:3px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* CONNECTION STATUS */
+.conn-dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;margin-right:6px}
+.conn-dot.error{background:var(--red)}
+.conn-dot.loading{background:var(--orange);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+.divider{height:1px;background:var(--border);margin:20px 0}
+.empty{text-align:center;padding:40px;color:var(--text3);font-size:14px}
+.empty i{font-size:36px;display:block;margin-bottom:12px;opacity:0.4}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="loading-screen" id="loading-screen">
+  <div style="width:44px;height:44px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#0d0f14;margin-bottom:8px">
+    <i class="ti ti-player-play"></i>
+  </div>
+  <div style="font-size:20px;font-weight:800">PlexManager</div>
+  <div class="spinner"></div>
+  <div style="font-size:13px;color:var(--text3)" id="loading-msg">Conectando con el servidor...</div>
+</div>
+
+<div class="app" id="app" style="display:none">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon"><i class="ti ti-player-play" style="font-size:18px"></i></div>
+      <div>
+        <div class="logo-text">PlexMgr</div>
+        <div class="logo-sub">Server Admin</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <div class="nav-section">Panel</div>
+      <button class="nav-item active" onclick="showView('dashboard')"><i class="ti ti-layout-dashboard"></i> Dashboard</button>
+      <button class="nav-item" onclick="showView('users')"><i class="ti ti-users"></i> Usuarios <span class="nav-badge" id="expiring-badge" style="display:none"></span></button>
+      <div class="nav-section" style="margin-top:16px">Finanzas</div>
+      <button class="nav-item" onclick="showView('monthly')"><i class="ti ti-calendar-month"></i> Vista mensual</button>
+      <button class="nav-item" onclick="showView('annual')"><i class="ti ti-chart-bar"></i> Vista anual</button>
+      <button class="nav-item" onclick="showView('payments')"><i class="ti ti-credit-card"></i> Renovaciones</button>
+      <button class="nav-item" onclick="showView('history')"><i class="ti ti-history"></i> Historial</button>
+    </nav>
+    <div class="sidebar-footer">
+      <div style="display:flex;align-items:center;font-size:11px;color:var(--text3);margin-bottom:10px;font-family:var(--mono)">
+        <span class="conn-dot" id="conn-dot"></span>
+        <span id="conn-label">Conectado</span>
+      </div>
+      <div class="stats-mini">
+        <div class="stat-mini green"><div class="stat-mini-val" id="sb-active">0</div><div class="stat-mini-lbl">Activos</div></div>
+        <div class="stat-mini red"><div class="stat-mini-val" id="sb-expired">0</div><div class="stat-mini-lbl">Vencidos</div></div>
+        <div class="stat-mini amber"><div class="stat-mini-val" id="sb-revenue">0€</div><div class="stat-mini-lbl">Este mes</div></div>
+        <div class="stat-mini blue"><div class="stat-mini-val" id="sb-annual">0€</div><div class="stat-mini-lbl">Este año</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="topbar-actions">
+      <div class="search-box" id="search-wrap" style="display:none"><i class="ti ti-search"></i><input type="text" id="search-input" placeholder="Buscar usuario..." oninput="filterUsers()"></div>
+      <button class="btn success" onclick="exportData()" title="Exportar backup JSON"><i class="ti ti-download"></i> Exportar</button>
+      <button class="btn purple" onclick="document.getElementById('import-file').click()" title="Importar backup JSON"><i class="ti ti-upload"></i> Importar</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn primary" id="add-user-btn" onclick="openAddUser()" style="display:none"><i class="ti ti-plus"></i> Nuevo usuario</button>
+      <button class="btn primary" id="add-pay-btn" onclick="openAddPayment(null)" style="display:none"><i class="ti ti-plus"></i> Registrar pago</button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi green"><div class="kpi-label">Usuarios activos</div><div class="kpi-value" id="kpi-active">0</div><div class="kpi-sub" id="kpi-active-sub"></div><i class="ti ti-users kpi-icon" aria-hidden="true"></i></div>
+        <div class="kpi amber"><div class="kpi-label">Ingresos mes actual</div><div class="kpi-value" id="kpi-revenue">0€</div><div class="kpi-sub" id="kpi-rev-sub"></div><i class="ti ti-coin kpi-icon" aria-hidden="true"></i></div>
+        <div class="kpi purple"><div class="kpi-label">Total año <span id="kpi-year-label"></span></div><div class="kpi-value" id="kpi-annual">0€</div><div class="kpi-sub" id="kpi-annual-sub"></div><i class="ti ti-chart-line kpi-icon" aria-hidden="true"></i></div>
+        <div class="kpi red"><div class="kpi-label">Vencidos / alertas</div><div class="kpi-value" id="kpi-expired">0</div><div class="kpi-sub">pendientes de renovar</div><i class="ti ti-alert-circle kpi-icon" aria-hidden="true"></i></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px">
+          <div class="section-header"><div class="section-title">Ingresos últimos 6 meses</div></div>
+          <div class="chart-bars" id="revenue-chart"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:4px;font-size:9px;color:var(--text3);font-family:var(--mono)" id="chart-labels"></div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px">
+          <div class="section-header"><div class="section-title">Distribución planes</div></div>
+          <div id="plan-dist"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div><div class="section-header"><div class="section-title">Alertas</div></div><div id="dashboard-alerts"></div></div>
+        <div><div class="section-header"><div class="section-title">Última actividad</div></div><div id="dashboard-timeline"></div></div>
+      </div>
+    </div>
+
+    <!-- USUARIOS -->
+    <div class="view" id="view-users">
+      <div class="filter-bar">
+        <div class="filter-chip active" onclick="setFilter('all',this)">Todos</div>
+        <div class="filter-chip" onclick="setFilter('active',this)">Activos</div>
+        <div class="filter-chip" onclick="setFilter('expiring',this)">Por vencer</div>
+        <div class="filter-chip" onclick="setFilter('expired',this)">Vencidos</div>
+        <div class="filter-chip" onclick="setFilter('monthly',this)">Mensual</div>
+        <div class="filter-chip" onclick="setFilter('yearly',this)">Anual</div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <colgroup><col style="width:22%"><col style="width:12%"><col style="width:12%"><col style="width:10%"><col style="width:13%"><col style="width:10%"><col style="width:21%"></colgroup>
+          <thead><tr><th>Usuario</th><th>Estado</th><th>Plan</th><th>€/mes</th><th>Vence</th><th>Días</th><th>Acciones</th></tr></thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- VISTA MENSUAL -->
+    <div class="view" id="view-monthly">
+      <div class="month-nav">
+        <button class="month-nav-btn" onclick="changeMonth(-1)"><i class="ti ti-chevron-left"></i> Anterior</button>
+        <div class="month-nav-title" id="month-nav-title"></div>
+        <button class="month-nav-btn today" onclick="goToCurrentMonth()">Hoy</button>
+        <button class="month-nav-btn" onclick="changeMonth(1)">Siguiente <i class="ti ti-chevron-right"></i></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px">
+        <div class="kpi amber" style="padding:14px 16px"><div class="kpi-label">Total recaudado</div><div class="kpi-value" style="font-size:24px" id="m-total">0€</div></div>
+        <div class="kpi green" style="padding:14px 16px"><div class="kpi-label">Pagos recibidos</div><div class="kpi-value" style="font-size:24px" id="m-count">0</div></div>
+        <div class="kpi blue" style="padding:14px 16px"><div class="kpi-label">Usuarios pagaron</div><div class="kpi-value" style="font-size:24px" id="m-users">0</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div><div class="section-header"><div class="section-title">Usuarios que pagaron</div></div><div id="monthly-payers"></div></div>
+        <div><div class="section-header"><div class="section-title">Sin pago este mes</div></div><div id="monthly-non-payers"></div></div>
+      </div>
+    </div>
+
+    <!-- VISTA ANUAL -->
+    <div class="view" id="view-annual">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+        <button class="month-nav-btn" onclick="changeYear(-1)"><i class="ti ti-chevron-left"></i></button>
+        <div style="flex:1;text-align:center;font-size:20px;font-weight:800;font-family:var(--mono)" id="year-nav-title"></div>
+        <button class="month-nav-btn today" onclick="goToCurrentYear()">Año actual</button>
+        <button class="month-nav-btn" onclick="changeYear(1)"><i class="ti ti-chevron-right"></i></button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px">
+        <div class="kpi purple" style="padding:14px 16px"><div class="kpi-label">Total año</div><div class="kpi-value" style="font-size:22px" id="a-total">0€</div></div>
+        <div class="kpi amber" style="padding:14px 16px"><div class="kpi-label">Mejor mes</div><div class="kpi-value" style="font-size:22px" id="a-best">0€</div><div class="kpi-sub" id="a-best-sub"></div></div>
+        <div class="kpi green" style="padding:14px 16px"><div class="kpi-label">Total pagos</div><div class="kpi-value" style="font-size:22px" id="a-count">0</div></div>
+        <div class="kpi blue" style="padding:14px 16px"><div class="kpi-label">Media mensual</div><div class="kpi-value" style="font-size:22px" id="a-avg">0€</div></div>
+      </div>
+      <div class="section-header"><div class="section-title">Resumen por mes — clic para ver detalle</div></div>
+      <div class="year-grid" id="annual-grid"></div>
+      <div id="annual-detail" style="display:none">
+        <div class="section-header" style="margin-top:8px">
+          <div class="section-title" id="annual-detail-title"></div>
+          <button class="btn" onclick="document.getElementById('annual-detail').style.display='none'" style="font-size:11px;padding:4px 10px"><i class="ti ti-x"></i> Cerrar</button>
+        </div>
+        <div id="annual-detail-content"></div>
+      </div>
+    </div>
+
+    <!-- RENOVACIONES -->
+    <div class="view" id="view-payments">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px">
+        <div class="kpi amber" style="padding:14px 16px"><div class="kpi-label">Este mes</div><div class="kpi-value" style="font-size:22px" id="pm-month">0€</div></div>
+        <div class="kpi red" style="padding:14px 16px"><div class="kpi-label">Vencidos sin pagar</div><div class="kpi-value" style="font-size:22px" id="pm-pending">0</div></div>
+        <div class="kpi purple" style="padding:14px 16px"><div class="kpi-label">Total acumulado</div><div class="kpi-value" style="font-size:22px" id="pm-total">0€</div></div>
+      </div>
+      <div class="section-header"><div class="section-title">Próximas renovaciones</div></div>
+      <div class="table-wrap">
+        <table>
+          <colgroup><col style="width:28%"><col style="width:16%"><col style="width:13%"><col style="width:17%"><col style="width:10%"><col style="width:16%"></colgroup>
+          <thead><tr><th>Usuario</th><th>Plan</th><th>Monto</th><th>Fecha</th><th>Días</th><th>Acción</th></tr></thead>
+          <tbody id="renewals-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="view" id="view-history">
+      <div id="history-list"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL USUARIO -->
+<div class="modal-overlay hidden" id="user-modal">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-user-plus"></i> <span id="modal-user-title">Nuevo usuario</span></div>
+    <input type="hidden" id="edit-user-id">
+    <div class="form-row"><label>Nombre de usuario Plex</label><input type="text" id="u-name" placeholder="ej: Carlos García"></div>
+    <div class="form-row two">
+      <div><label>Email (opcional)</label><input type="email" id="u-email" placeholder="email@ejemplo.com"></div>
+      <div><label>Teléfono (opcional)</label><input type="text" id="u-phone" placeholder="+34 600..."></div>
+    </div>
+    <div class="form-row two">
+      <div><label>Plan de pago</label><select id="u-plan"><option value="monthly">Mensual</option><option value="biannual">Semestral</option><option value="yearly">Anual</option></select></div>
+      <div><label>Precio mensual (€)</label><input type="number" id="u-price" placeholder="5.00" step="0.50" min="0"></div>
+    </div>
+    <div class="form-row two">
+      <div><label>Fecha inicio</label><input type="date" id="u-start"></div>
+      <div><label>Próximo vencimiento</label><input type="date" id="u-expiry"></div>
+    </div>
+    <div class="form-row"><label>Notas</label><textarea id="u-notes" rows="2" placeholder="Notas adicionales..."></textarea></div>
+    <div id="edit-pay-section" style="display:none">
+      <div class="divider"></div>
+      <div class="section-header" style="margin-bottom:8px"><div class="section-title">Historial de pagos</div></div>
+      <div class="pay-history" id="user-pay-history"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" onclick="closeModal('user-modal')">Cancelar</button>
+      <button class="btn primary" onclick="saveUser()"><i class="ti ti-check"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PAGO -->
+<div class="modal-overlay hidden" id="pay-modal">
+  <div class="modal">
+    <div class="modal-title"><i class="ti ti-credit-card"></i> Registrar pago</div>
+    <div class="form-row"><label>Usuario</label><select id="p-user" onchange="updatePayAmount()"></select></div>
+    <div class="form-row two">
+      <div><label>Tipo de pago</label><select id="p-type" onchange="updatePayAmount()"><option value="monthly">Mensual</option><option value="biannual">Semestral (6 meses)</option><option value="yearly">Anual (12 meses)</option></select></div>
+      <div><label>Importe (€)</label><input type="number" id="p-amount" placeholder="0.00" step="0.50" min="0"></div>
+    </div>
+    <div class="form-row two">
+      <div><label>Fecha de pago</label><input type="date" id="p-date"></div>
+      <div><label>Método</label><select id="p-method"><option>Bizum</option><option>Transferencia</option><option>Efectivo</option><option>PayPal</option><option>Otro</option></select></div>
+    </div>
+    <div class="form-row"><label>Nota (opcional)</label><input type="text" id="p-note" placeholder="ej: Pago adelantado enero"></div>
+    <div class="form-actions">
+      <button class="btn" onclick="closeModal('pay-modal')">Cancelar</button>
+      <button class="btn primary" onclick="savePayment()"><i class="ti ti-check"></i> Registrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="ti ti-check"></i> <span id="toast-msg"></span></div>
+
+<script>
+const API = '/api/data';
+const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const MONTH_SHORT = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const AVATARS_BG  = ['#1a2a1a','#1a1a2a','#2a1a1a','#1a2a2a','#2a1a2a','#2a2a1a','#1e1a2a'];
+const AVATARS_TXT = ['#3dd68c','#5b9af7','#f04747','#5bc8d4','#b07de8','#e5a228','#f07b4f'];
+
+let state = { users: [], payments: [] };
+let appFilter = 'all';
+let editingUserId = null;
+let viewMonth = { year: new Date().getFullYear(), month: new Date().getMonth() };
+let viewYear  = { year: new Date().getFullYear() };
+let connected = false;
+
+// ── SERVER I/O ────────────────────────────────────────────
+function authHeaders(extra) {
+  const h = Object.assign({}, extra || {});
+  const pw = sessionStorage.getItem('pm_pw');
+  if (pw) h['x-app-password'] = pw;
+  return h;
+}
+
+async function askPassword(msg) {
+  const pw = window.prompt(msg || 'Contrasena de acceso:');
+  if (pw === null) return false;
+  sessionStorage.setItem('pm_pw', pw);
+  return true;
+}
+
+async function loadFromServer() {
+  try {
+    let r = await fetch(API, { cache: 'no-store', headers: authHeaders() });
+    while (r.status === 401) {
+      const ok = await askPassword('Contrasena incorrecta o requerida:');
+      if (!ok) throw new Error('401');
+      r = await fetch(API, { cache: 'no-store', headers: authHeaders() });
+    }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    state = await r.json();
+    if (!state.users)    state.users    = [];
+    if (!state.payments) state.payments = [];
+    setConnected(true);
+    return true;
+  } catch (e) {
+    setConnected(false);
+    return false;
+  }
+}
+
+async function saveToServer() {
+  try {
+    let r = await fetch(API, {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(state)
+    });
+    if (r.status === 401) {
+      const ok = await askPassword('Sesion caducada. Contrasena:');
+      if (ok) r = await fetch(API, {
+        method: 'POST',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(state)
+      });
+    }
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    setConnected(true);
+  } catch (e) {
+    setConnected(false);
+    showToast('Error al guardar en servidor', 'error');
+  }
+}
+
+function setConnected(ok) {
+  connected = ok;
+  const dot   = document.getElementById('conn-dot');
+  const label = document.getElementById('conn-label');
+  if (ok) { dot.className = 'conn-dot'; label.textContent = 'Conectado'; }
+  else    { dot.className = 'conn-dot error'; label.textContent = 'Sin servidor'; }
+}
+
+// ── EXPORT / IMPORT ───────────────────────────────────────
+function exportData() {
+  const json = JSON.stringify(state, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const date = new Date().toISOString().split('T')[0];
+  a.href     = url;
+  a.download = `plexmanager-backup-${date}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Backup exportado correctamente', 'success');
+}
+
+function importData(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (!parsed.users || !parsed.payments) throw new Error('Formato inválido');
+      if (!confirm(`¿Importar backup?\nEsto REEMPLAZARÁ todos los datos actuales.\n\nUsuarios: ${parsed.users.length} | Pagos: ${parsed.payments.length}`)) return;
+      state = parsed;
+      await saveToServer();
+      refreshCurrentView();
+      showToast(`Backup importado: ${state.users.length} usuarios, ${state.payments.length} pagos`, 'success');
+    } catch (err) {
+      showToast('Error: el archivo no es un backup válido', 'error');
+    }
+    evt.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+// ── HELPERS ───────────────────────────────────────────────
+function uid()    { return Date.now().toString(36) + Math.random().toString(36).substr(2, 5); }
+function today()  { return new Date().toISOString().split('T')[0]; }
+function daysLeft(d) {
+  if (!d) return -999;
+  const n = new Date(); n.setHours(0,0,0,0);
+  return Math.round((new Date(d) - n) / 864e5);
+}
+function formatDate(d) {
+  if (!d) return '—';
+  const [y, m, day] = d.split('-');
+  return `${day}/${m}/${y}`;
+}
+function getStatus(u) {
+  const d = daysLeft(u.expiry);
+  return d < 0 ? 'expired' : d <= 7 ? 'expiring' : 'active';
+}
+function statusBadge(u) {
+  const s = getStatus(u);
+  const L = { active: 'Activo', expired: 'Vencido', expiring: 'Por vencer' };
+  const I = { active: 'ti-circle-check', expired: 'ti-circle-x', expiring: 'ti-alert-triangle' };
+  return `<span class="badge ${s}"><i class="ti ${I[s]}"></i>${L[s]}</span>`;
+}
+function planBadge(p) {
+  const L = { monthly: 'Mensual', biannual: 'Semestral', yearly: 'Anual' };
+  return `<span class="badge ${p}">${L[p] || p}</span>`;
+}
+function avatarHtml(name, idx) {
+  const i   = (idx || 0) % AVATARS_BG.length;
+  const ini = name ? name.split(' ').map(w => w[0]).join('').substr(0, 2).toUpperCase() : '??';
+  return `<div class="avatar" style="background:${AVATARS_BG[i]};color:${AVATARS_TXT[i]}">${ini}</div>`;
+}
+function getUserIdx(id) { return state.users.findIndex(u => u.id === id); }
+function fmtM(y, m)    { return MONTH_SHORT[m] + ' ' + String(y).substr(2); }
+
+// ── NAVIGATION ────────────────────────────────────────────
+function showView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(el => {
+    if (el.getAttribute('onclick') && el.getAttribute('onclick').includes("'" + v + "'")) el.classList.add('active');
+  });
+  const titles = { dashboard: 'Dashboard', users: 'Usuarios', monthly: 'Vista mensual', annual: 'Vista anual', payments: 'Renovaciones pendientes', history: 'Historial de pagos' };
+  document.getElementById('topbar-title').textContent = titles[v] || v;
+  document.getElementById('search-wrap').style.display   = v === 'users' ? 'flex' : 'none';
+  document.getElementById('add-user-btn').style.display  = v === 'users' ? 'flex' : 'none';
+  document.getElementById('add-pay-btn').style.display   = ['payments','history','monthly','annual'].includes(v) ? 'flex' : 'none';
+  if (v === 'dashboard') renderDashboard();
+  if (v === 'users')     renderUsers();
+  if (v === 'monthly')   renderMonthly();
+  if (v === 'annual')    renderAnnual();
+  if (v === 'payments')  renderPayments();
+  if (v === 'history')   renderHistory();
+}
+
+function refreshCurrentView() {
+  const v = document.querySelector('.view.active')?.id?.replace('view-', '');
+  renderDashboard();
+  if (v === 'users')    renderUsers();
+  if (v === 'monthly')  renderMonthly();
+  if (v === 'annual')   renderAnnual();
+  if (v === 'payments') renderPayments();
+  if (v === 'history')  renderHistory();
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────
+function renderDashboard() {
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const thisYear  = String(now.getFullYear());
+
+  const active  = state.users.filter(u => getStatus(u) === 'active').length;
+  const expired = state.users.filter(u => getStatus(u) === 'expired').length;
+  const expiring= state.users.filter(u => getStatus(u) === 'expiring').length;
+
+  const monthPays = state.payments.filter(p => p.date?.startsWith(thisMonth));
+  const yearPays  = state.payments.filter(p => p.date?.startsWith(thisYear));
+  const monthRev  = monthPays.reduce((s, p) => s + parseFloat(p.amount||0), 0);
+  const yearRev   = yearPays.reduce((s, p) => s + parseFloat(p.amount||0), 0);
+
+  document.getElementById('kpi-active').textContent   = active;
+  document.getElementById('kpi-active-sub').textContent = expiring > 0 ? `${expiring} por vencer pronto` : `${state.users.length} usuarios total`;
+  document.getElementById('kpi-revenue').textContent  = monthRev.toFixed(2) + '€';
+  document.getElementById('kpi-rev-sub').textContent  = monthPays.length + ' pagos este mes';
+  document.getElementById('kpi-annual').textContent   = yearRev.toFixed(2) + '€';
+  document.getElementById('kpi-year-label').textContent = now.getFullYear();
+  document.getElementById('kpi-annual-sub').textContent = yearPays.length + ' pagos en el año';
+  document.getElementById('kpi-expired').textContent  = expired + expiring;
+  document.getElementById('sb-active').textContent    = active;
+  document.getElementById('sb-expired').textContent   = expired;
+  document.getElementById('sb-revenue').textContent   = monthRev.toFixed(0) + '€';
+  document.getElementById('sb-annual').textContent    = yearRev.toFixed(0) + '€';
+
+  const expB = document.getElementById('expiring-badge');
+  if (expired + expiring > 0) { expB.style.display = 'block'; expB.textContent = expired + expiring; }
+  else expB.style.display = 'none';
+
+  // Chart
+  const months = [], revenues = [];
+  for (let i = 5; i >= 0; i--) {
+    const d   = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    const rev = state.payments.filter(p => p.date?.startsWith(key)).reduce((s, p) => s + parseFloat(p.amount||0), 0);
+    months.push(fmtM(d.getFullYear(), d.getMonth()));
+    revenues.push(rev);
+  }
+  const maxR = Math.max(...revenues, 1);
+  document.getElementById('revenue-chart').innerHTML = revenues.map((r, i) =>
+    `<div class="bar-wrap"><div class="bar" style="height:${Math.round((r/maxR)*76)+4}px" title="${months[i]}: ${r.toFixed(2)}€"></div></div>`
+  ).join('');
+  document.getElementById('chart-labels').innerHTML = months.map(m => `<span>${m}</span>`).join('');
+
+  // Plan dist
+  const plans = { monthly: 0, biannual: 0, yearly: 0 };
+  state.users.forEach(u => { if (plans[u.plan] !== undefined) plans[u.plan]++; });
+  const total = state.users.length || 1;
+  const planColors = { monthly: 'var(--blue)', biannual: 'var(--purple)', yearly: 'var(--accent)' };
+  const planNames  = { monthly: 'Mensual', biannual: 'Semestral', yearly: 'Anual' };
+  document.getElementById('plan-dist').innerHTML = Object.entries(plans).map(([k, v]) =>
+    `<div style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px">
+        <span style="color:var(--text2)">${planNames[k]}</span>
+        <span style="font-family:var(--mono);color:var(--text);font-weight:600">${v} <span style="color:var(--text3)">(${Math.round(v/total*100)}%)</span></span>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" style="width:${Math.round(v/total*100)}%;background:${planColors[k]}"></div></div>
+    </div>`
+  ).join('');
+
+  // Alerts
+  const alerts = [];
+  state.users.filter(u => getStatus(u) === 'expired').forEach(u =>
+    alerts.push({ type: 'danger', msg: `<strong>${u.name}</strong> — vencida hace ${Math.abs(daysLeft(u.expiry))} días`, id: u.id })
+  );
+  state.users.filter(u => getStatus(u) === 'expiring').forEach(u =>
+    alerts.push({ type: 'warning', msg: `<strong>${u.name}</strong> — vence en ${daysLeft(u.expiry)} días`, id: u.id })
+  );
+  const alertsEl = document.getElementById('dashboard-alerts');
+  alertsEl.innerHTML = alerts.length === 0
+    ? `<div class="alert"><i class="ti ti-circle-check" style="color:var(--green)"></i><span class="alert-msg">Todo en orden. Sin alertas.</span></div>`
+    : alerts.slice(0, 5).map(a =>
+        `<div class="alert ${a.type}">
+          <i class="ti ${a.type==='danger'?'ti-alert-circle':'ti-alert-triangle'}"></i>
+          <span class="alert-msg">${a.msg}</span>
+          <button class="btn" style="font-size:11px;padding:4px 8px" onclick="openAddPayment('${a.id}')">Cobrar</button>
+        </div>`
+      ).join('');
+
+  // Timeline
+  const events = state.payments.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  const tlEl = document.getElementById('dashboard-timeline');
+  tlEl.innerHTML = events.length === 0
+    ? `<div style="color:var(--text3);font-size:13px">Sin actividad reciente</div>`
+    : events.map(p => {
+        const u = state.users.find(u => u.id === p.userId);
+        const name = u ? u.name : 'Usuario eliminado';
+        return `<div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-content">
+            <div class="tl-header"><span class="tl-name">${name}</span><span class="tl-date">${formatDate(p.date)}</span></div>
+            <div style="color:var(--green);font-family:var(--mono);font-weight:600">+${parseFloat(p.amount||0).toFixed(2)}€ <span style="color:var(--text3);font-weight:400;font-family:var(--font)">${p.method||''}</span></div>
+          </div>
+        </div>`;
+      }).join('');
+}
+
+// ── USERS ─────────────────────────────────────────────────
+function renderUsers() {
+  const q = (document.getElementById('search-input').value || '').toLowerCase();
+  let users = state.users.filter(u => !q || u.name.toLowerCase().includes(q) || (u.email && u.email.toLowerCase().includes(q)));
+  if (appFilter === 'active')   users = users.filter(u => getStatus(u) === 'active');
+  if (appFilter === 'expiring') users = users.filter(u => getStatus(u) === 'expiring');
+  if (appFilter === 'expired')  users = users.filter(u => getStatus(u) === 'expired');
+  if (appFilter === 'monthly')  users = users.filter(u => u.plan === 'monthly');
+  if (appFilter === 'yearly')   users = users.filter(u => u.plan === 'yearly');
+  users.sort((a, b) => {
+    const sa = getStatus(a) === 'expired' ? 0 : getStatus(a) === 'expiring' ? 1 : 2;
+    const sb = getStatus(b) === 'expired' ? 0 : getStatus(b) === 'expiring' ? 1 : 2;
+    return sa - sb || a.name.localeCompare(b.name);
+  });
+  const tbody = document.getElementById('users-tbody');
+  if (users.length === 0) { tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><i class="ti ti-users"></i>Sin usuarios</div></td></tr>`; return; }
+  tbody.innerHTML = users.map((u, i) => {
+    const d = daysLeft(u.expiry);
+    const dText = d < 0
+      ? `<span style="color:var(--red)">${Math.abs(d)}d</span>`
+      : d <= 7 ? `<span style="color:var(--orange)">${d}d</span>`
+      : `<span style="color:var(--text3)">${d}d</span>`;
+    return `<tr>
+      <td class="name"><div class="name-cell">${avatarHtml(u.name,i)}
+        <div><div>${u.name}</div><div style="font-size:11px;color:var(--text3);font-weight:400">${u.email||''}</div></div>
+      </div></td>
+      <td>${statusBadge(u)}</td>
+      <td>${planBadge(u.plan)}</td>
+      <td style="font-family:var(--mono);color:var(--accent);font-weight:600">${parseFloat(u.price||0).toFixed(2)}€</td>
+      <td style="font-family:var(--mono)">${formatDate(u.expiry)}</td>
+      <td>${dText}</td>
+      <td><div class="actions-cell">
+        <button class="icon-btn pay" title="Registrar pago" onclick="openAddPayment('${u.id}')"><i class="ti ti-credit-card"></i></button>
+        <button class="icon-btn edit" title="Editar" onclick="openEditUser('${u.id}')"><i class="ti ti-edit"></i></button>
+        <button class="icon-btn del" title="Eliminar" onclick="deleteUser('${u.id}')"><i class="ti ti-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function setFilter(f, el) {
+  appFilter = f;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderUsers();
+}
+function filterUsers() { renderUsers(); }
+
+// ── MONTHLY ───────────────────────────────────────────────
+function renderMonthly() {
+  const { year: y, month: m } = viewMonth;
+  const key = `${y}-${String(m+1).padStart(2,'0')}`;
+  document.getElementById('month-nav-title').textContent = MONTH_NAMES[m] + ' ' + y;
+  const pays = state.payments.filter(p => p.date?.startsWith(key));
+  const total = pays.reduce((s, p) => s + parseFloat(p.amount||0), 0);
+  const payerIds = [...new Set(pays.map(p => p.userId))];
+  document.getElementById('m-total').textContent = total.toFixed(2) + '€';
+  document.getElementById('m-count').textContent = pays.length;
+  document.getElementById('m-users').textContent = payerIds.length;
+
+  const payersEl = document.getElementById('monthly-payers');
+  payersEl.innerHTML = payerIds.length === 0
+    ? `<div class="empty" style="padding:24px"><i class="ti ti-credit-card"></i>Sin pagos este mes</div>`
+    : payerIds.map(uid2 => {
+        const u = state.users.find(u => u.id === uid2);
+        const name = u ? u.name : 'Usuario eliminado';
+        const idx  = getUserIdx(uid2);
+        const upays = pays.filter(p => p.userId === uid2);
+        const uTot  = upays.reduce((s, p) => s + parseFloat(p.amount||0), 0);
+        const types = upays.map(p => ({ monthly:'Mensual',biannual:'Semestral',yearly:'Anual' })[p.type] || p.type).join(', ');
+        return `<div class="payer-row">
+          <div class="name-cell" style="gap:8px">${avatarHtml(name, idx >= 0 ? idx : 0)}</div>
+          <div class="payer-info"><div class="payer-name">${name}</div><div class="payer-sub">${types} · ${upays.map(p=>p.method).join(', ')} · ${upays.map(p=>formatDate(p.date)).join(', ')}</div></div>
+          <div class="payer-amount">+${uTot.toFixed(2)}€</div>
+        </div>`;
+      }).join('');
+
+  const nonPayers = state.users.filter(u => !payerIds.includes(u.id));
+  const nonEl = document.getElementById('monthly-non-payers');
+  nonEl.innerHTML = nonPayers.length === 0
+    ? `<div class="empty" style="padding:24px"><i class="ti ti-circle-check"></i>Todos han pagado</div>`
+    : nonPayers.map((u, i) => {
+        const s = getStatus(u);
+        const dColor = s === 'expired' ? 'var(--red)' : s === 'expiring' ? 'var(--orange)' : 'var(--text3)';
+        const d = daysLeft(u.expiry);
+        const dText = d < 0 ? `${Math.abs(d)}d vencido` : `${d}d restantes`;
+        return `<div class="payer-row" style="opacity:0.8">
+          <div class="name-cell" style="gap:8px">${avatarHtml(u.name, i)}</div>
+          <div class="payer-info"><div class="payer-name">${u.name}</div><div class="payer-sub" style="color:${dColor}">${dText}</div></div>
+          <button class="btn primary" style="font-size:11px;padding:5px 8px;white-space:nowrap" onclick="openAddPayment('${u.id}')"><i class="ti ti-credit-card"></i> Cobrar</button>
+        </div>`;
+      }).join('');
+}
+
+function changeMonth(d) {
+  viewMonth.month += d;
+  if (viewMonth.month > 11) { viewMonth.month = 0; viewMonth.year++; }
+  if (viewMonth.month < 0)  { viewMonth.month = 11; viewMonth.year--; }
+  renderMonthly();
+}
+function goToCurrentMonth() { const n = new Date(); viewMonth = { year: n.getFullYear(), month: n.getMonth() }; renderMonthly(); }
+
+// ── ANNUAL ────────────────────────────────────────────────
+function renderAnnual() {
+  const y = viewYear.year;
+  document.getElementById('year-nav-title').textContent = 'Año ' + y;
+  const yearPays = state.payments.filter(p => p.date?.startsWith(String(y)));
+  const yearTotal = yearPays.reduce((s, p) => s + parseFloat(p.amount||0), 0);
+  document.getElementById('a-total').textContent = yearTotal.toFixed(2) + '€';
+  document.getElementById('a-count').textContent = yearPays.length;
+
+  const monthTotals = Array(12).fill(0);
+  yearPays.forEach(p => { const mo = parseInt(p.date.split('-')[1]) - 1; monthTotals[mo] += parseFloat(p.amount||0); });
+  const bestIdx = monthTotals.indexOf(Math.max(...monthTotals));
+  document.getElementById('a-best').textContent   = monthTotals[bestIdx].toFixed(2) + '€';
+  document.getElementById('a-best-sub').textContent = MONTH_NAMES[bestIdx];
+  const activeMo = monthTotals.filter(v => v > 0).length;
+  document.getElementById('a-avg').textContent = (activeMo > 0 ? yearTotal / activeMo : 0).toFixed(2) + '€';
+
+  const now = new Date();
+  document.getElementById('annual-grid').innerHTML = monthTotals.map((amt, i) => {
+    const key   = `${y}-${String(i+1).padStart(2,'0')}`;
+    const count = yearPays.filter(p => p.date?.startsWith(key)).length;
+    const isCur = y === now.getFullYear() && i === now.getMonth();
+    return `<div class="year-month-card ${isCur?'current-month':''} ${amt>0?'has-pays':''}" onclick="showAnnualDetail(${y},${i})">
+      <div class="year-month-name">${MONTH_SHORT[i]}</div>
+      <div class="year-month-amount">${amt > 0 ? amt.toFixed(2)+'€' : '—'}</div>
+      <div class="year-month-count">${count > 0 ? count+' pago'+(count>1?'s':'') : 'sin pagos'}</div>
+    </div>`;
+  }).join('');
+}
+
+function showAnnualDetail(y, m) {
+  const key  = `${y}-${String(m+1).padStart(2,'0')}`;
+  const pays = state.payments.filter(p => p.date?.startsWith(key));
+  const total = pays.reduce((s, p) => s + parseFloat(p.amount||0), 0);
+  document.getElementById('annual-detail-title').textContent = `${MONTH_NAMES[m]} ${y} — ${total.toFixed(2)}€ (${pays.length} pagos)`;
+  const payerIds = [...new Set(pays.map(p => p.userId))];
+  const det = document.getElementById('annual-detail-content');
+  det.innerHTML = pays.length === 0
+    ? `<div class="empty" style="padding:24px"><i class="ti ti-credit-card"></i>Sin pagos</div>`
+    : payerIds.map(uid2 => {
+        const u    = state.users.find(u => u.id === uid2);
+        const name = u ? u.name : 'Eliminado';
+        const idx  = getUserIdx(uid2);
+        const upays = pays.filter(p => p.userId === uid2);
+        const uTot  = upays.reduce((s, p) => s + parseFloat(p.amount||0), 0);
+        return `<div class="payer-row">
+          <div class="name-cell" style="gap:8px">${avatarHtml(name, idx >= 0 ? idx : 0)}</div>
+          <div class="payer-info"><div class="payer-name">${name}</div><div class="payer-sub">${upays.map(p=>formatDate(p.date)).join(', ')} · ${upays.map(p=>p.method).join(', ')}</div></div>
+          <div class="payer-amount">+${uTot.toFixed(2)}€</div>
+        </div>`;
+      }).join('');
+  document.getElementById('annual-detail').style.display = 'block';
+  document.getElementById('annual-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function changeYear(d) { viewYear.year += d; renderAnnual(); }
+function goToCurrentYear() { viewYear.year = new Date().getFullYear(); renderAnnual(); }
+
+// ── PAYMENTS ──────────────────────────────────────────────
+function renderPayments() {
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  const monthRev  = state.payments.filter(p => p.date?.startsWith(thisMonth)).reduce((s, p) => s + parseFloat(p.amount||0), 0);
+  const totalRev  = state.payments.reduce((s, p) => s + parseFloat(p.amount||0), 0);
+  const expired   = state.users.filter(u => getStatus(u) === 'expired').length;
+  document.getElementById('pm-month').textContent  = monthRev.toFixed(2) + '€';
+  document.getElementById('pm-pending').textContent = expired;
+  document.getElementById('pm-total').textContent  = totalRev.toFixed(2) + '€';
+
+  const renewals = state.users.map(u => ({ ...u, days: daysLeft(u.expiry) })).sort((a, b) => a.days - b.days).slice(0, 20);
+  document.getElementById('renewals-tbody').innerHTML = renewals.map((u, i) => {
+    const d = u.days;
+    const dColor = d < 0 ? 'var(--red)' : d <= 7 ? 'var(--orange)' : 'var(--text3)';
+    const months = { monthly: 1, biannual: 6, yearly: 12 };
+    const monto  = (parseFloat(u.price||0) * (months[u.plan]||1)).toFixed(2);
+    return `<tr>
+      <td class="name"><div class="name-cell" style="gap:8px">${avatarHtml(u.name,i)}<span>${u.name}</span></div></td>
+      <td>${planBadge(u.plan)}</td>
+      <td style="font-family:var(--mono);color:var(--accent);font-weight:600">${monto}€</td>
+      <td style="font-family:var(--mono)">${formatDate(u.expiry)}</td>
+      <td><span style="color:${dColor};font-family:var(--mono)">${d < 0 ? Math.abs(d)+'d' : d+'d'}</span></td>
+      <td><button class="btn primary" style="font-size:11px;padding:5px 8px" onclick="openAddPayment('${u.id}')"><i class="ti ti-credit-card"></i> Cobrar</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── HISTORY ───────────────────────────────────────────────
+function renderHistory() {
+  const pays = state.payments.slice().sort((a, b) => b.date.localeCompare(a.date));
+  const el   = document.getElementById('history-list');
+  if (pays.length === 0) { el.innerHTML = `<div class="empty"><i class="ti ti-receipt"></i>Sin pagos registrados</div>`; return; }
+
+  const byMonth = {};
+  pays.forEach(p => { const m = p.date?.substr(0, 7) || '0000-00'; if (!byMonth[m]) byMonth[m] = []; byMonth[m].push(p); });
+
+  const yearGroups = {};
+  Object.entries(byMonth).forEach(([month, mp]) => { const y = month.split('-')[0]; if (!yearGroups[y]) yearGroups[y] = []; yearGroups[y].push([month, mp]); });
+
+  el.innerHTML = Object.entries(yearGroups).sort((a, b) => b[0] - a[0]).map(([year, months]) => {
+    const yearTotal = months.flatMap(([, p]) => p).reduce((s, p) => s + parseFloat(p.amount||0), 0);
+    return `<div style="margin-bottom:32px">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:2px solid var(--border2);margin-bottom:16px">
+        <span style="font-size:16px;font-weight:800;font-family:var(--mono);color:var(--text)">Año ${year}</span>
+        <span style="font-size:18px;font-weight:800;font-family:var(--mono);color:var(--purple)">${yearTotal.toFixed(2)}€</span>
+      </div>
+      ${months.map(([month, mpays]) => {
+        const mTotal = mpays.reduce((s, p) => s + parseFloat(p.amount||0), 0);
+        const [y2, m2] = month.split('-');
+        const mName = MONTH_NAMES[parseInt(m2)-1] + ' ' + y2;
+        return `<div style="margin-bottom:20px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0 8px;border-bottom:1px solid var(--border);margin-bottom:8px">
+            <span style="font-family:var(--mono);font-weight:600;color:var(--text2)">${mName}</span>
+            <span style="font-family:var(--mono);color:var(--accent);font-weight:700">${mTotal.toFixed(2)}€ <span style="color:var(--text3);font-weight:400">(${mpays.length} pago${mpays.length>1?'s':''})</span></span>
+          </div>
+          ${mpays.map(p => {
+            const u    = state.users.find(u => u.id === p.userId);
+            const name = u ? u.name : 'Eliminado';
+            const idx  = getUserIdx(p.userId);
+            return `<div class="pay-item" style="margin-bottom:4px">
+              <div style="display:flex;align-items:center;gap:10px;flex:1">${avatarHtml(name, idx >= 0 ? idx : 0)}
+                <div>
+                  <div style="font-weight:600;color:var(--text)">${name}</div>
+                  <div style="font-size:12px;color:var(--text3)">${{monthly:'Mensual',biannual:'Semestral',yearly:'Anual'}[p.type]||p.type} · ${p.method||''} ${p.note?'· '+p.note:''}</div>
+                </div>
+              </div>
+              <div style="text-align:right"><div class="pay-amount">+${parseFloat(p.amount||0).toFixed(2)}€</div><div class="pay-date">${formatDate(p.date)}</div></div>
+              <button class="icon-btn del" style="margin-left:10px;flex-shrink:0" onclick="deletePayment('${p.id}')"><i class="ti ti-trash"></i></button>
+            </div>`;
+          }).join('')}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+}
+
+// ── USER MODAL ────────────────────────────────────────────
+function openAddUser() {
+  editingUserId = null;
+  document.getElementById('modal-user-title').textContent = 'Nuevo usuario';
+  document.getElementById('edit-user-id').value = '';
+  ['u-name','u-email','u-phone','u-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('u-plan').value  = 'monthly';
+  document.getElementById('u-price').value = '5';
+  document.getElementById('u-start').value = today();
+  const exp = new Date(); exp.setMonth(exp.getMonth() + 1);
+  document.getElementById('u-expiry').value = exp.toISOString().split('T')[0];
+  document.getElementById('edit-pay-section').style.display = 'none';
+  document.getElementById('user-modal').classList.remove('hidden');
+}
+
+function openEditUser(id) {
+  const u = state.users.find(u => u.id === id);
+  if (!u) return;
+  editingUserId = id;
+  document.getElementById('modal-user-title').textContent = 'Editar usuario';
+  document.getElementById('edit-user-id').value = id;
+  document.getElementById('u-name').value  = u.name  || '';
+  document.getElementById('u-email').value = u.email || '';
+  document.getElementById('u-phone').value = u.phone || '';
+  document.getElementById('u-plan').value  = u.plan  || 'monthly';
+  document.getElementById('u-price').value = u.price || '5';
+  document.getElementById('u-start').value  = u.start  || today();
+  document.getElementById('u-expiry').value = u.expiry || today();
+  document.getElementById('u-notes').value  = u.notes  || '';
+  const pays = state.payments.filter(p => p.userId === id).sort((a, b) => b.date.localeCompare(a.date));
+  document.getElementById('edit-pay-section').style.display = 'block';
+  document.getElementById('user-pay-history').innerHTML = pays.length === 0
+    ? `<div style="color:var(--text3);font-size:13px;padding:8px">Sin pagos registrados</div>`
+    : pays.map(p => `<div class="pay-item">
+        <div><div style="font-weight:600;color:var(--text)">${{monthly:'Mensual',biannual:'Semestral',yearly:'Anual'}[p.type]||p.type}</div><div style="font-size:12px;color:var(--text3)">${p.method||''} ${p.note?'· '+p.note:''}</div></div>
+        <div style="text-align:right"><div class="pay-amount">+${parseFloat(p.amount||0).toFixed(2)}€</div><div class="pay-date">${formatDate(p.date)}</div></div>
+      </div>`).join('');
+  document.getElementById('user-modal').classList.remove('hidden');
+}
+
+async function saveUser() {
+  const name = document.getElementById('u-name').value.trim();
+  if (!name) { showToast('El nombre es obligatorio', 'error'); return; }
+  if (editingUserId) {
+    const u = state.users.find(u => u.id === editingUserId);
+    if (u) {
+      u.name   = name;
+      u.email  = document.getElementById('u-email').value.trim();
+      u.phone  = document.getElementById('u-phone').value.trim();
+      u.plan   = document.getElementById('u-plan').value;
+      u.price  = parseFloat(document.getElementById('u-price').value) || 5;
+      u.start  = document.getElementById('u-start').value;
+      u.expiry = document.getElementById('u-expiry').value;
+      u.notes  = document.getElementById('u-notes').value.trim();
+    }
+    showToast('Usuario actualizado');
+  } else {
+    state.users.push({
+      id: uid(), name,
+      email:  document.getElementById('u-email').value.trim(),
+      phone:  document.getElementById('u-phone').value.trim(),
+      plan:   document.getElementById('u-plan').value,
+      price:  parseFloat(document.getElementById('u-price').value) || 5,
+      start:  document.getElementById('u-start').value,
+      expiry: document.getElementById('u-expiry').value,
+      notes:  document.getElementById('u-notes').value.trim(),
+      createdAt: today()
+    });
+    showToast('Usuario creado');
+  }
+  await saveToServer();
+  closeModal('user-modal');
+  refreshCurrentView();
+}
+
+async function deleteUser(id) {
+  if (!confirm('¿Eliminar este usuario? También se borrarán sus pagos.')) return;
+  state.users    = state.users.filter(u => u.id !== id);
+  state.payments = state.payments.filter(p => p.userId !== id);
+  await saveToServer();
+  refreshCurrentView();
+  showToast('Usuario eliminado', 'error');
+}
+
+// ── PAYMENT MODAL ─────────────────────────────────────────
+function openAddPayment(preUserId) {
+  if (state.users.length === 0) { showToast('Añade al menos un usuario primero', 'error'); return; }
+  const sel = document.getElementById('p-user');
+  sel.innerHTML = state.users.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+  if (preUserId) sel.value = preUserId;
+  const u = state.users.find(u => u.id === sel.value);
+  document.getElementById('p-type').value = u?.plan || 'monthly';
+  document.getElementById('p-date').value = today();
+  document.getElementById('p-note').value = '';
+  updatePayAmount();
+  document.getElementById('pay-modal').classList.remove('hidden');
+}
+
+function updatePayAmount() {
+  const uid2 = document.getElementById('p-user').value;
+  const u    = state.users.find(u => u.id === uid2);
+  const type = document.getElementById('p-type').value;
+  const meses = { monthly: 1, biannual: 6, yearly: 12 };
+  document.getElementById('p-amount').value = ((parseFloat(u?.price||5)) * (meses[type]||1)).toFixed(2);
+}
+
+async function savePayment() {
+  const userId = document.getElementById('p-user').value;
+  const amount = parseFloat(document.getElementById('p-amount').value) || 0;
+  const type   = document.getElementById('p-type').value;
+  const date   = document.getElementById('p-date').value;
+  if (!userId || !date) { showToast('Completa los campos requeridos', 'error'); return; }
+
+  state.payments.push({ id: uid(), userId, type, amount, date, method: document.getElementById('p-method').value, note: document.getElementById('p-note').value.trim() });
+
+  const u = state.users.find(u => u.id === userId);
+  if (u) {
+    const meses = { monthly: 1, biannual: 6, yearly: 12 };
+    const base  = u.expiry && daysLeft(u.expiry) > 0 ? new Date(u.expiry) : new Date(date);
+    base.setMonth(base.getMonth() + (meses[type]||1));
+    u.expiry = base.toISOString().split('T')[0];
+    u.plan   = type;
+  }
+  await saveToServer();
+  closeModal('pay-modal');
+  showToast(`+${amount.toFixed(2)}€ registrado`);
+  refreshCurrentView();
+}
+
+async function deletePayment(id) {
+  if (!confirm('¿Eliminar este pago del historial?')) return;
+  state.payments = state.payments.filter(p => p.id !== id);
+  await saveToServer();
+  renderHistory();
+  renderDashboard();
+  showToast('Pago eliminado', 'error');
+}
+
+// ── UI UTILS ──────────────────────────────────────────────
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.className = 'toast show ' + type;
+  t.querySelector('i').className = 'ti ' + (type === 'error' ? 'ti-alert-circle' : type === 'info' ? 'ti-info-circle' : 'ti-check');
+  clearTimeout(t._to);
+  t._to = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o =>
+  o.addEventListener('click', e => { if (e.target === o) o.classList.add('hidden'); })
+);
+
+// ── INIT ──────────────────────────────────────────────────
+async function init() {
+  document.getElementById('loading-msg').textContent = 'Cargando datos...';
+  const ok = await loadFromServer();
+
+  if (!ok) {
+    document.getElementById('loading-msg').textContent = '⚠ No se puede conectar con el servidor.\nAsegúrate de ejecutar: node server.js';
+    setTimeout(() => {
+      document.getElementById('loading-screen').classList.add('hidden');
+      document.getElementById('app').style.display = 'grid';
+      showToast('Sin conexión al servidor — ejecuta node server.js', 'error');
+      renderDashboard();
+    }, 2500);
+    return;
+  }
+
+  document.getElementById('loading-screen').classList.add('hidden');
+  document.getElementById('app').style.display = 'grid';
+  renderDashboard();
+}
+
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "plexmanager",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Gestion de usuarios y suscripciones — desplegable en Vercel",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
