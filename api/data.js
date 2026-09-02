@@ -35,6 +35,11 @@ async function readBody(req) {
   return JSON.parse(raw);
 }
 
+function responseHeaders(res) {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  res.setHeader('X-PlexManager-Storage', usingRedis ? 'redis' : 'file-local');
+}
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -50,6 +55,7 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'GET') {
+      responseHeaders(res);
       return send(res, 200, await readData());
     }
 
@@ -59,6 +65,7 @@ export default async function handler(req, res) {
         return send(res, 400, { error: 'JSON invalido' });
       }
       await writeData(parsed);
+      responseHeaders(res);
       return send(res, 200, { ok: true, storage: usingRedis ? 'redis' : 'file' });
     }
 

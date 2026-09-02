@@ -21,6 +21,7 @@ const REST_TOKEN =
   '';
 
 export const usingRedis = Boolean(REST_URL && REST_TOKEN);
+export const runningOnVercel = Boolean(process.env.VERCEL);
 
 const EMPTY = { users: [], payments: [] };
 
@@ -77,6 +78,9 @@ export async function readData() {
       return normalize(null);
     }
   }
+  if (runningOnVercel) {
+    throw new Error('Almacenamiento no configurado: conecta Upstash Redis y vuelve a desplegar. Vercel no conserva datos en disco.');
+  }
   return readLocal();
 }
 
@@ -84,8 +88,12 @@ export async function writeData(data) {
   const clean = normalize(data);
   if (usingRedis) {
     await redisCommand(['SET', KEY, JSON.stringify(clean)]);
+  } else if (runningOnVercel) {
+    throw new Error('No se puede guardar: falta Upstash Redis. Configura KV_REST_API_URL y KV_REST_API_TOKEN en Vercel.');
   } else {
-    writeLocal(clean);
+    const tmp = `${LOCAL_FILE}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(clean, null, 2), 'utf8');
+    fs.renameSync(tmp, LOCAL_FILE);
   }
   return clean;
 }
