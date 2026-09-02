@@ -52,7 +52,7 @@ const server = http.createServer(async (req, res) => {
     try {
       if (req.method === 'GET') {
         const data = await readData();
-        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store, no-cache, must-revalidate', 'X-PlexManager-Storage': usingRedis ? 'redis' : 'file-local' });
         res.end(JSON.stringify(data));
         return;
       }

@@ -1,0 +1,390 @@
+{
+  "users": [
+    {
+      "id": "mpyf6u3pkopbi",
+      "name": "Arnauel",
+      "email": "",
+      "phone": "",
+      "plan": "monthly",
+      "price": 6,
+      "start": "2026-01-01",
+      "expiry": "2026-09-05",
+      "notes": "",
+      "createdAt": "2026-06-03"
+    },
+    {
+      "id": "mpyf7gruejy5g",
+      "name": "Hermano Jordi",
+      "email": "WUSAKTER@GMAIL.COM",
+      "phone": "",
+      "plan": "monthly",
+      "price": 6,
+      "start": "2026-01-01",
+      "expiry": "2026-09-16",
+      "notes": "",
+      "createdAt": "2026-06-03"
+    },
+    {
+      "id": "mpyf85arseag2",
+      "name": "Antucun",
+      "email": "",
+      "phone": "",
+      "plan": "yearly",
+      "price": 6,
+      "start": "2026-01-01",
+      "expiry": "2026-12-31",
+      "notes": "",
+      "createdAt": "2026-06-03"
+    },
+    {
+      "id": "mpyf8ov21nz24",
+      "name": "Deivid",
+      "email": "deivid.mira@gmail.com",
+      "phone": "",
+      "plan": "biannual",
+      "price": 6,
+      "start": "2026-01-01",
+      "expiry": "2026-12-31",
+      "notes": "",
+      "createdAt": "2026-06-03"
+    },
+    {
+      "id": "mpyf97pn5wif1",
+      "name": "Jesus Iberoluso",
+      "email": "jesusfornellcano@gmail.com",
+      "phone": "",
+      "plan": "monthly",
+      "price": 5,
+      "start": "2026-01-01",
+      "expiry": "2026-08-30",
+      "notes": "",
+      "createdAt": "2026-06-03"
+    },
+    {
+      "id": "mpyf9ouyeoswi",
+      "name": "Laura Gonza",
+      "email": "laurikikuki@gmail.com",
+      "phone": "",
+      "plan": "biannual",
+      "price": 6,
+      "start": "2026-01-01",
+      "expiry": "2027-02-07",
+      "notes": "",
+      "createdAt": "2026-06-03"
+    },
+    {
+      "id": "mpyfa4u1ksbm4",
+      "name": "Merçe",
+      "email": "lanur2554@gmail.com",
+      "phone": "",
+      "plan": "monthly",
+      "price": 6,
+      "start": "2026-01-01",
+      "expiry": "2026-12-31",
+      "notes": "",
+      "createdAt": "2026-06-03"
+    },
+    {
+      "id": "mpyff3m6g0bh9",
+      "name": "HERMANO ELI",
+      "email": "jaag19742gmail.com",
+      "phone": "",
+      "plan": "yearly",
+      "price": 6,
+      "start": "2026-01-01",
+      "expiry": "2026-12-31",
+      "notes": "",
+      "createdAt": "2026-06-03"
+    },
+    {
+      "id": "mpyfned4gyiky",
+      "name": "Erin",
+      "email": "",
+      "phone": "",
+      "plan": "monthly",
+      "price": 6,
+      "start": "2026-01-01",
+      "expiry": "2026-11-07",
+      "notes": "",
+      "createdAt": "2026-06-03"
+    },
+    {
+      "id": "mpyfp7paj9x4y",
+      "name": "Ibra y Nerea",
+      "email": "IBRAHIM.GONZALEZ16@GMAIL.COM",
+      "phone": "",
+      "plan": "monthly",
+      "price": 6,
+      "start": "2026-06-03",
+      "expiry": "2026-07-01",
+      "notes": "",
+      "createdAt": "2026-06-03"
+    },
+    {
+      "id": "mpzq0ybv8uid7",
+      "name": "Vero Dave",
+      "email": "",
+      "phone": "",
+      "plan": "monthly",
+      "price": 36,
+      "start": "2026-01-01",
+      "expiry": "2026-09-05",
+      "notes": "",
+      "createdAt": "2026-06-04"
+    },
+    {
+      "id": "mpzq4s8p3jgn8",
+      "name": "Sergio Amigo Laura // KATA251",
+      "email": "Kata_or@hotmail.com",
+      "phone": "",
+      "plan": "monthly",
+      "price": 36,
+      "start": "2026-01-01",
+      "expiry": "2026-09-05",
+      "notes": "",
+      "createdAt": "2026-06-04"
+    },
+    {
+      "id": "mpzqadh70y7ay",
+      "name": "Paco y Jenny // FGARCIAROD",
+      "email": "FGARCIARODRIGUEZ1989@GMAIL.COM",
+      "phone": "",
+      "plan": "monthly",
+      "price": 30,
+      "start": "2026-06-04",
+      "expiry": "2026-10-08",
+      "notes": "",
+      "createdAt": "2026-06-04"
+    },
+    {
+      "id": "mpzxzozvjgg1s",
+      "name": "Dave",
+      "email": "",
+      "phone": "",
+      "plan": "monthly",
+      "price": 5,
+      "start": "2026-06-04",
+      "expiry": "2026-07-04",
+      "notes": "",
+      "createdAt": "2026-06-04"
+    }
+  ],
+  "payments": [
+    {
+      "id": "mpyfbm4ezlx5v",
+      "userId": "mpyf8ov21nz24",
+      "type": "biannual",
+      "amount": 36,
+      "date": "2026-01-01",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mpyfbw7t6ivjd",
+      "userId": "mpyf85arseag2",
+      "type": "yearly",
+      "amount": 72,
+      "date": "2026-01-03",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mpyfd34uzj52n",
+      "userId": "mpyf97pn5wif1",
+      "type": "monthly",
+      "amount": 30,
+      "date": "2026-06-03",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mpyfdp37hv7zs",
+      "userId": "mpyf9ouyeoswi",
+      "type": "biannual",
+      "amount": 36,
+      "date": "2026-06-03",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mpyfe4qwv3nxr",
+      "userId": "mpyf6u3pkopbi",
+      "type": "monthly",
+      "amount": 30,
+      "date": "2026-06-03",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mpyfj8fouz7qk",
+      "userId": "mpyff3m6g0bh9",
+      "type": "yearly",
+      "amount": 72,
+      "date": "2026-01-01",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mpyfk24jlbali",
+      "userId": "mpyf7gruejy5g",
+      "type": "monthly",
+      "amount": 24,
+      "date": "2026-04-03",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mpyfo1bgw31bc",
+      "userId": "mpyfned4gyiky",
+      "type": "monthly",
+      "amount": 36,
+      "date": "2026-06-03",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mpyfpgky5yxd2",
+      "userId": "mpyfp7paj9x4y",
+      "type": "monthly",
+      "amount": 36,
+      "date": "2026-06-03",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mpyfru78pl4y1",
+      "userId": "mpyf6u3pkopbi",
+      "type": "monthly",
+      "amount": 6,
+      "date": "2026-06-03",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mpzpzkby0sus7",
+      "userId": "mpyf7gruejy5g",
+      "type": "monthly",
+      "amount": 6,
+      "date": "2026-06-04",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mpzy04t8kqpia",
+      "userId": "mpzxzozvjgg1s",
+      "type": "monthly",
+      "amount": 5,
+      "date": "2026-06-04",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mrckpmbvn1kka",
+      "userId": "mpyf97pn5wif1",
+      "type": "monthly",
+      "amount": 5,
+      "date": "2026-07-08",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mrckshssvx3gp",
+      "userId": "mpyf6u3pkopbi",
+      "type": "monthly",
+      "amount": 6,
+      "date": "2026-06-30",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mrcktj9zr7ghz",
+      "userId": "mpzq4s8p3jgn8",
+      "type": "monthly",
+      "amount": 6,
+      "date": "2026-07-02",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mrcku2jh5mm4x",
+      "userId": "mpzq0ybv8uid7",
+      "type": "monthly",
+      "amount": 6,
+      "date": "2026-07-04",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "mrckv3ueteeii",
+      "userId": "mpzqadh70y7ay",
+      "type": "monthly",
+      "amount": 30,
+      "date": "2026-07-08",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "msfyvok598mty",
+      "userId": "mpzq0ybv8uid7",
+      "type": "monthly",
+      "amount": 6,
+      "date": "2026-08-05",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "msfyw3qthzf4l",
+      "userId": "mpzq4s8p3jgn8",
+      "type": "monthly",
+      "amount": 6,
+      "date": "2026-08-05",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "msfywb2sl43aq",
+      "userId": "mpyf6u3pkopbi",
+      "type": "monthly",
+      "amount": 6,
+      "date": "2026-08-05",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "msfyxr6aqp2j7",
+      "userId": "mpyf7gruejy5g",
+      "type": "monthly",
+      "amount": 6,
+      "date": "2026-07-16",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "msir1ugsknbbw",
+      "userId": "mpyf9ouyeoswi",
+      "type": "biannual",
+      "amount": 36,
+      "date": "2026-08-07",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "msisq7l0wtm4q",
+      "userId": "mpyf7gruejy5g",
+      "type": "monthly",
+      "amount": 6,
+      "date": "2026-08-07",
+      "method": "Bizum",
+      "note": ""
+    },
+    {
+      "id": "msj4g6r67jn60",
+      "userId": "mpyfned4gyiky",
+      "type": "monthly",
+      "amount": 30,
+      "date": "2026-08-07",
+      "method": "Bizum",
+      "note": ""
+    }
+  ]
+}

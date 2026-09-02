@@ -74,6 +74,10 @@ En el proyecto de Vercel → pestaña **Storage** → **Create Database** →
 Vercel inyecta automáticamente `KV_REST_API_URL` y `KV_REST_API_TOKEN`. No tienes
 que copiar nada a mano.
 
+Este paso es obligatorio: Vercel no conserva `datos.json` entre ejecuciones. Si
+Redis no está conectado, PlexManager bloqueará el guardado y mostrará el motivo
+en pantalla en lugar de indicar falsamente que los datos se han guardado.
+
 ### 4. Pon una contraseña (recomendado)
 
 Settings → **Environment Variables** → añade:
@@ -94,6 +98,10 @@ aplican a despliegues nuevos.
 Abre tu URL (`https://tu-proyecto.vercel.app`), introduce la contraseña cuando la
 pida y pulsa **Importar** → selecciona tu `datos.json` de siempre. A partir de
 ahí todo se guarda en Redis automáticamente.
+
+Después de importar, recarga la página y pulsa **Actualizar** para comprobar que
+los datos vuelven desde la nube. En la esquina inferior izquierda debe aparecer
+`Guardado HH:MM` después de cada cambio.
 
 ---
 
