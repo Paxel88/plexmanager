@@ -279,6 +279,7 @@ select option{background:var(--surface2)}
     <div class="topbar-actions">
       <div class="search-box" id="search-wrap" style="display:none"><i class="ti ti-search"></i><input type="text" id="search-input" placeholder="Buscar usuario..." oninput="filterUsers()"></div>
       <button class="btn success" onclick="exportData()" title="Exportar backup JSON"><i class="ti ti-download"></i> Exportar</button>
+      <button class="btn" onclick="reloadFromServer()" title="Volver a cargar los datos guardados"><i class="ti ti-refresh"></i> Actualizar</button>
       <button class="btn purple" onclick="document.getElementById('import-file').click()" title="Importar backup JSON"><i class="ti ti-upload"></i> Importar</button>
       <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
       <button class="btn primary" id="add-user-btn" onclick="openAddUser()" style="display:none"><i class="ti ti-plus"></i> Nuevo usuario</button>
@@ -458,6 +459,7 @@ select option{background:var(--surface2)}
 
 <script>
 const API = '/api/data';
+const CACHE_KEY = 'plexmanager-last-known-data';
 const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const MONTH_SHORT = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const AVATARS_BG  = ['#1a2a1a','#1a1a2a','#2a1a1a','#1a2a2a','#2a1a2a','#2a2a1a','#1e1a2a'];
@@ -469,6 +471,8 @@ let editingUserId = null;
 let viewMonth = { year: new Date().getFullYear(), month: new Date().getMonth() };
 let viewYear  = { year: new Date().getFullYear() };
 let connected = false;
+let saving = false;
+let lastSavedAt = null;
 
 // ── SERVER I/O ────────────────────────────────────────────
 function authHeaders(extra) {
@@ -497,6 +501,8 @@ async function loadFromServer() {
     state = await r.json();
     if (!state.users)    state.users    = [];
     if (!state.payments) state.payments = [];
+    localStorage.setItem(CACHE_KEY, JSON.stringify(state));
+    lastSavedAt = new Date();
     setConnected(true);
     return true;
   } catch (e) {
@@ -506,6 +512,9 @@ async function loadFromServer() {
 }
 
 async function saveToServer() {
+  if (saving) return false;
+  saving = true;
+  setConnected(connected, 'Guardando...');
   try {
     let r = await fetch(API, {
       method: 'POST',
@@ -520,20 +529,37 @@ async function saveToServer() {
         body: JSON.stringify(state)
       });
     }
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    setConnected(true);
+    if (!r.ok) {
+      let detail = '';
+      try { detail = (await r.json()).error || ''; } catch {}
+      throw new Error(detail || 'HTTP ' + r.status);
+    }
+    localStorage.setItem(CACHE_KEY, JSON.stringify(state));
+    lastSavedAt = new Date();
+    setConnected(true, 'Guardado ' + lastSavedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    saving = false;
+    return true;
   } catch (e) {
     setConnected(false);
-    showToast('Error al guardar en servidor', 'error');
+    localStorage.setItem(CACHE_KEY, JSON.stringify(state));
+    showToast(e.message.includes('Upstash') || e.message.includes('Redis') ? 'Vercel no tiene una base de datos conectada' : 'No se ha podido guardar en el servidor', 'error');
+    saving = false;
+    return false;
   }
 }
 
-function setConnected(ok) {
+function setConnected(ok, text) {
   connected = ok;
   const dot   = document.getElementById('conn-dot');
   const label = document.getElementById('conn-label');
-  if (ok) { dot.className = 'conn-dot'; label.textContent = 'Conectado'; }
-  else    { dot.className = 'conn-dot error'; label.textContent = 'Sin servidor'; }
+  if (ok) { dot.className = 'conn-dot'; label.textContent = text || 'Conectado'; }
+  else    { dot.className = 'conn-dot error'; label.textContent = text || 'Sin servidor'; }
+}
+
+async function reloadFromServer() {
+  const ok = await loadFromServer();
+  if (ok) { refreshCurrentView(); showToast('Datos actualizados', 'success'); }
+  else showToast('No se pudieron actualizar los datos', 'error');
 }
 
 // ── EXPORT / IMPORT ───────────────────────────────────────
@@ -557,12 +583,12 @@ function importData(evt) {
   reader.onload = async e => {
     try {
       const parsed = JSON.parse(e.target.result);
-      if (!parsed.users || !parsed.payments) throw new Error('Formato inválido');
+      if (!Array.isArray(parsed.users) || !Array.isArray(parsed.payments)) throw new Error('Formato inválido');
       if (!confirm(`¿Importar backup?\nEsto REEMPLAZARÁ todos los datos actuales.\n\nUsuarios: ${parsed.users.length} | Pagos: ${parsed.payments.length}`)) return;
       state = parsed;
-      await saveToServer();
+      const saved = await saveToServer();
       refreshCurrentView();
-      showToast(`Backup importado: ${state.users.length} usuarios, ${state.payments.length} pagos`, 'success');
+      showToast(saved ? `Backup importado: ${state.users.length} usuarios, ${state.payments.length} pagos` : 'Importado localmente, pero falta guardarlo en la nube', saved ? 'success' : 'error');
     } catch (err) {
       showToast('Error: el archivo no es un backup válido', 'error');
     }
@@ -1029,7 +1055,6 @@ async function saveUser() {
       u.expiry = document.getElementById('u-expiry').value;
       u.notes  = document.getElementById('u-notes').value.trim();
     }
-    showToast('Usuario actualizado');
   } else {
     state.users.push({
       id: uid(), name,
@@ -1042,20 +1067,20 @@ async function saveUser() {
       notes:  document.getElementById('u-notes').value.trim(),
       createdAt: today()
     });
-    showToast('Usuario creado');
   }
-  await saveToServer();
+  const saved = await saveToServer();
   closeModal('user-modal');
   refreshCurrentView();
+  showToast(saved ? (editingUserId ? 'Usuario actualizado' : 'Usuario creado') : 'Usuario cambiado, pero no sincronizado', saved ? 'success' : 'error');
 }
 
 async function deleteUser(id) {
   if (!confirm('¿Eliminar este usuario? También se borrarán sus pagos.')) return;
   state.users    = state.users.filter(u => u.id !== id);
   state.payments = state.payments.filter(p => p.userId !== id);
-  await saveToServer();
+  const saved = await saveToServer();
   refreshCurrentView();
-  showToast('Usuario eliminado', 'error');
+  showToast(saved ? 'Usuario eliminado' : 'Eliminado localmente, pero no sincronizado', 'error');
 }
 
 // ── PAYMENT MODAL ─────────────────────────────────────────
@@ -1097,19 +1122,19 @@ async function savePayment() {
     u.expiry = base.toISOString().split('T')[0];
     u.plan   = type;
   }
-  await saveToServer();
+  const saved = await saveToServer();
   closeModal('pay-modal');
-  showToast(`+${amount.toFixed(2)}€ registrado`);
+  showToast(saved ? `+${amount.toFixed(2)}€ registrado` : 'Pago añadido, pero no sincronizado', saved ? 'success' : 'error');
   refreshCurrentView();
 }
 
 async function deletePayment(id) {
   if (!confirm('¿Eliminar este pago del historial?')) return;
   state.payments = state.payments.filter(p => p.id !== id);
-  await saveToServer();
+  const saved = await saveToServer();
   renderHistory();
   renderDashboard();
-  showToast('Pago eliminado', 'error');
+  showToast(saved ? 'Pago eliminado' : 'Eliminado localmente, pero no sincronizado', 'error');
 }
 
 // ── UI UTILS ──────────────────────────────────────────────
@@ -1134,11 +1159,17 @@ async function init() {
   const ok = await loadFromServer();
 
   if (!ok) {
-    document.getElementById('loading-msg').textContent = '⚠ No se puede conectar con el servidor.\nAsegúrate de ejecutar: node server.js';
+    try {
+      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (cached && Array.isArray(cached.users) && Array.isArray(cached.payments)) state = cached;
+    } catch {}
+    document.getElementById('loading-msg').textContent = state.users.length
+      ? '⚠ Mostrando la última copia local. Los cambios no están sincronizados.'
+      : '⚠ No se puede conectar con el servidor. Revisa la configuración de Vercel.';
     setTimeout(() => {
       document.getElementById('loading-screen').classList.add('hidden');
       document.getElementById('app').style.display = 'grid';
-      showToast('Sin conexión al servidor — ejecuta node server.js', 'error');
+      showToast(state.users.length ? 'Modo local: revisa la conexión antes de editar' : 'Sin conexión al servidor', 'error');
       renderDashboard();
     }, 2500);
     return;
@@ -1150,6 +1181,12 @@ async function init() {
 }
 
 init();
+window.addEventListener('beforeunload', event => {
+  if (!connected && state.users.length + state.payments.length > 0) {
+    event.preventDefault();
+    event.returnValue = 'Hay cambios que todavía no se han guardado en el servidor.';
+  }
+});
 </script>
 </body>
 </html>
