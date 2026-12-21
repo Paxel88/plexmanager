@@ -1,6 +1,53 @@
-# PlexManager — versión lista para Vercel
+# PlexManager
 
-## Por qué no funcionaba antes
+App de gestión de usuarios y suscripciones, desplegada en Vercel.
+
+---
+
+## Novedades de la versión 3
+
+La interfaz está reescrita de cero. Los datos de siempre siguen donde estaban:
+al cargar, la app detecta el formato antiguo y le añade los campos nuevos sola.
+
+**Siete secciones** en vez de seis, cada una con lo suyo:
+
+| Sección | Qué hace |
+| --- | --- |
+| Resumen | Ingresos del mes, ingreso recurrente, beneficio neto y quién necesita atención |
+| Usuarios | Búsqueda, filtros, orden por columnas y **ficha completa** de cada uno |
+| Pagos | Historial filtrable por mes, método y usuario; editar y borrar |
+| Gastos | **Nuevo**: lo que te cuesta el servidor, para ver el beneficio real |
+| Estadísticas | Comparativa interanual, beneficio neto, top de usuarios, retención |
+| Avisos | Calendario de vencimientos y recordatorios listos para WhatsApp o email |
+| Ajustes | Preferencias, copias de seguridad y revisión de datos |
+
+**Lo que cambia en el día a día:**
+
+- **Móvil de verdad**: navegación inferior, las tablas se vuelven tarjetas y
+  botón flotante para registrar un pago en dos toques.
+- **Pagos por meses, no por plan**: un pago dice cuántos meses cubre, así que
+  cobrar cinco meses de golpe ya se registra bien. La fecha de vencimiento se
+  calcula sola y la ves antes de confirmar.
+- **Ficha de usuario**: historial completo, total pagado, antigüedad, notas,
+  etiquetas, y un botón para pausar a alguien sin borrarlo.
+- **Recordatorios**: la app redacta el mensaje con el nombre, la fecha y el
+  importe puestos. Copiar, o abrir WhatsApp directamente.
+- **Gráficas propias**, sin librerías externas: ingresos contra gastos, beneficio
+  neto mes a mes y comparativa con el año anterior. Todas con vista de tabla.
+- **Tema claro y oscuro**, y guardado automático con aviso de si ha fallado.
+- **Revisión de datos** en Ajustes: avisa de los precios que parecen el total de
+  un plan en vez del precio mensual.
+
+### Sobre tus datos
+
+Nada se pierde ni se reescribe al vuelo salvo un campo nuevo: cada pago pasa a
+guardar **cuántos meses cubre**. Se deduce dividiendo el importe entre el precio
+mensual del usuario (36 € con precio de 6 € → 6 meses). Si alguno no te cuadra,
+se corrige a mano desde Pagos → Editar.
+
+---
+
+## Por qué la primera versión no funcionaba en Vercel
 
 El proyecto original era un servidor de escritorio, no una web desplegable:
 
@@ -30,6 +77,9 @@ plexmanager/
 ├── vercel.json
 └── .gitignore
 ```
+
+> **`datos.json` no debe estar en el repositorio.** Está en `.gitignore` porque
+> contiene los emails de tus usuarios y el repositorio es público.
 
 - La API vive en `api/data.js` como función serverless (sin `listen`).
 - Los datos se guardan en **Upstash Redis** (plan gratuito) en vez de un fichero.
